@@ -12,6 +12,7 @@ import '../server/controller.dart';
 import 'access_dialog.dart';
 import 'server_card.dart';
 import 'settings.dart';
+import 'theme.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard(
@@ -233,7 +234,8 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Language.of(context);
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
     return Row(
       children: [
         Icon(Icons.devices_rounded, size: 17, color: color),
@@ -247,15 +249,25 @@ class _Footer extends StatelessWidget {
                   letterSpacing: .15)),
         ),
         const SizedBox(width: 10),
-        PopupMenuButton<Language>(
-          tooltip: t.language,
-          icon: Icon(Icons.language_rounded, size: 20, color: color),
-          onSelected: onChange,
-          itemBuilder: (context) => [
-            for (final lang in Language.values)
-              CheckedPopupMenuItem(
-                  value: lang, checked: t == lang, child: Text(lang.label)),
-          ],
+        Theme(
+          data: theme.copyWith(
+            listTileTheme:
+                theme.listTileTheme.copyWith(minTileHeight: menuItemHeight),
+          ),
+          child: PopupMenuButton<Language>(
+            tooltip: t.language,
+            icon: Icon(Icons.language_rounded, size: 20, color: color),
+            onSelected: onChange,
+            itemBuilder: (context) => [
+              for (final lang in Language.values)
+                CheckedPopupMenuItem(
+                  height: menuItemHeight,
+                  value: lang,
+                  checked: t == lang,
+                  child: Text(lang.label),
+                ),
+            ],
+          ),
         ),
         const SizedBox(width: 4),
         IconButton(

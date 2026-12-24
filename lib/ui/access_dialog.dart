@@ -254,18 +254,10 @@ class _UserRowState extends State<_UserRow> {
             height: 48,
             width: t == Language.english ? 132 : 88,
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<bool>(
+              child: _PermissionDropdown(
+                language: t,
+                color: colors.primary,
                 value: user.readOnly,
-                isExpanded: true,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                focusColor: Colors.transparent,
-                icon: const Icon(Icons.expand_more_rounded, size: 21),
-                borderRadius: BorderRadius.circular(12),
-                style: titleStyle.copyWith(color: colors.primary),
-                items: [
-                  DropdownMenuItem(value: false, child: Text(t.fullAccess)),
-                  DropdownMenuItem(value: true, child: Text(t.readOnly)),
-                ],
                 onChanged: (value) => setState(() => user.readOnly = value!),
               ),
             ),
@@ -283,4 +275,28 @@ class _UserRowState extends State<_UserRow> {
       ),
     );
   }
+}
+
+class _PermissionDropdown extends DropdownButton<bool> {
+  _PermissionDropdown({
+    required Language language,
+    required Color color,
+    required super.value,
+    required super.onChanged,
+  }) : super(
+          isExpanded: true,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          focusColor: Colors.transparent,
+          icon: const Icon(Icons.expand_more_rounded, size: 21),
+          borderRadius: BorderRadius.circular(12),
+          style: titleStyle.copyWith(color: color),
+          items: [
+            DropdownMenuItem(value: false, child: Text(language.fullAccess)),
+            DropdownMenuItem(value: true, child: Text(language.readOnly)),
+          ],
+        );
+
+  // DropdownButton's constructor enforces a 48 px minimum for itemHeight.
+  @override
+  double get itemHeight => menuItemHeight;
 }

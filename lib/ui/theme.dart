@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 const teal = Color(0xff006b61);
+const menuItemHeight = 45.0;
 const titleStyle = TextStyle(
     fontFamily: 'PuHui',
     fontSize: 13,
