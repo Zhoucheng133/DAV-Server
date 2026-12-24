@@ -15,7 +15,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final controller = ServerController(prefs, NativeServer());
   await controller.refreshAddress();
-  const windowSize = Size(620, 600);
+  const windowSize = Size(620, 540);
   await windowManager.waitUntilReadyToShow(const WindowOptions(
     title: 'DAV Server',
     size: windowSize,
