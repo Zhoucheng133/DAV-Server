@@ -122,25 +122,15 @@ class ServerCard extends StatelessWidget {
                       backgroundColor: Colors.white,
                       foregroundColor: teal,
                       disabledForegroundColor: teal,
-                      disabledBackgroundColor: Colors.white70,
+                      disabledBackgroundColor: Colors.white,
                       minimumSize: const Size(116, 32),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       textStyle: titleStyle,
                     ),
-                    icon: controller.busy
-                        ? const SizedBox.square(
-                            dimension: 14,
-                            child: CircularProgressIndicator(
-                                color: teal, strokeWidth: 2))
-                        : Icon(
-                            running
-                                ? Icons.stop_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 18),
-                    label: Text(
-                        running || controller.phase == ServerPhase.stopping
-                            ? t.stop
-                            : t.start),
+                    icon: Icon(
+                        running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                        size: 18),
+                    label: Text(running ? t.stop : t.start),
                   ),
                 ],
               ),

@@ -36,9 +36,7 @@ enum Language {
   String get language => _t('Language', '语言', '語言');
   String status(ServerPhase phase) => switch (phase) {
         ServerPhase.stopped => _t('Server is offline', '服务尚未启动', '服務尚未啟動'),
-        ServerPhase.starting => _t('Starting server…', '正在启动服务…', '正在啟動服務…'),
         ServerPhase.running => _t('Server is running', '服务运行中', '服務執行中'),
-        ServerPhase.stopping => _t('Stopping server…', '正在停止服务…', '正在停止服務…'),
       };
   String get address => _t('Network address', '网络地址', '網路位址');
   String get copyAddress => _t('Copy address', '复制地址', '複製位址');

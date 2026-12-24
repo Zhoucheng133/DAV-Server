@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'access.dart';
 import 'native_server.dart';
 
-enum ServerPhase { stopped, starting, running, stopping }
+enum ServerPhase { stopped, running }
 
 class ServerController extends ChangeNotifier {
   ServerController(this._prefs, this._server)
@@ -22,9 +22,10 @@ class ServerController extends ChangeNotifier {
   String directory;
   String port;
   Access access;
-  bool get editable => phase == ServerPhase.stopped;
+  bool _busy = false;
+  bool get editable => phase == ServerPhase.stopped && !_busy;
   bool get running => phase == ServerPhase.running;
-  bool get busy => !editable && !running;
+  bool get busy => _busy;
   int? get portNumber {
     final value = int.tryParse(port, radix: 10);
     return value != null && value >= 1 && value <= 65535 ? value : null;
@@ -62,27 +63,27 @@ class ServerController extends ChangeNotifier {
     final number = portNumber;
     if (!editable || number == null || directory.isEmpty || !access.valid)
       return;
-    phase = ServerPhase.starting;
+    _busy = true;
     notifyListeners();
     try {
       await _server.start(directory, number, access);
       phase = ServerPhase.running;
       _prefs.setString('port', port);
     } finally {
-      if (phase == ServerPhase.starting) phase = ServerPhase.stopped;
+      _busy = false;
       notifyListeners();
     }
   }
 
   Future<void> stop() async {
-    if (!running) return;
-    phase = ServerPhase.stopping;
+    if (!running || busy) return;
+    _busy = true;
     notifyListeners();
     try {
       await _server.stop();
       phase = ServerPhase.stopped;
     } finally {
-      if (phase == ServerPhase.stopping) phase = ServerPhase.running;
+      _busy = false;
       notifyListeners();
     }
   }
