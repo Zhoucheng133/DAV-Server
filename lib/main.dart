@@ -1,91 +1,71 @@
-import 'package:dav_server/lang/en_us.dart';
-import 'package:dav_server/lang/zh_cn.dart';
-import 'package:dav_server/lang/zh_tw.dart';
-import 'package:dav_server/main_window.dart';
-import 'package:dav_server/controllers/controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+
+import 'language.dart';
+import 'server/controller.dart';
+import 'server/native_server.dart';
+import 'ui/dashboard.dart';
+import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
-  WindowOptions windowOptions = const WindowOptions(
-    size: Size(400, 330),
+  final prefs = await SharedPreferences.getInstance();
+  final controller = ServerController(prefs, NativeServer());
+  await controller.refreshAddress();
+  const windowSize = Size(620, 600);
+  await windowManager.waitUntilReadyToShow(const WindowOptions(
+    title: 'DAV Server',
+    size: windowSize,
+    minimumSize: windowSize,
+    maximumSize: windowSize,
     center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
     titleBarStyle: TitleBarStyle.hidden,
-    title: "DAV Server"
+  ));
+  await windowManager.setResizable(false);
+  await windowManager.setMaximizable(false);
+  await windowManager.setPreventClose(true);
+  runApp(DavApp(prefs: prefs, controller: controller));
+  await WidgetsBinding.instance.endOfFrame;
+  await windowManager.show();
+  await windowManager.focus();
+}
+
+class DavApp extends StatefulWidget {
+  const DavApp({super.key, required this.prefs, required this.controller});
+
+  final SharedPreferences prefs;
+  final ServerController controller;
+
+  @override
+  State<DavApp> createState() => _DavAppState();
+}
+
+class _DavAppState extends State<DavApp> {
+  late Language _language = Language.resolve(
+    WidgetsBinding.instance.platformDispatcher.locale,
+    widget.prefs.getInt('langIndex'),
   );
-  final controller=Get.put(Controller());
-  await controller.init();
-  windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.setResizable(false);
-    await windowManager.setPreventClose(true);
-    await windowManager.show();
-    await windowManager.focus();
-  });
-  runApp(const MainApp());
-}
 
-class MainTranslations extends Translations {
-  @override
-  Map<String, Map<String, String>> get keys => {
-    'en_US': enUS,
-    'zh_CN': zhCN,
-    'zh_TW': zhTW,
-  };
-}
-
-class MainApp extends StatefulWidget {
-  const MainApp({super.key});
-
-  @override
-  State<MainApp> createState() => _MainAppState();
-}
-
-class _MainAppState extends State<MainApp> {
-
-  final Controller controller=Get.find();
+  void _changeLanguage(Language language) {
+    setState(() => _language = language);
+    widget.prefs.setInt('langIndex', language.index);
+  }
 
   @override
   Widget build(BuildContext context) {
-
-    final brightness = MediaQuery.of(context).platformBrightness;
-
-    return Obx(()=>
-      GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: controller.lang.value.locale,
-        translations: MainTranslations(),
-        fallbackLocale: const Locale('en', 'US'),
-        localizationsDelegates: [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate
-        ],
-        supportedLocales: supportedLocales.map((item)=>item.locale).toList(),
-        theme: ThemeData(
-          brightness: brightness,
-          fontFamily: 'PuHui', 
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.teal,
-            brightness: brightness,
-          ),
-          textTheme: brightness==Brightness.dark ? ThemeData.dark().textTheme.apply(
-            fontFamily: 'PuHui',
-            bodyColor: Colors.white,
-            displayColor: Colors.white,
-          ) : ThemeData.light().textTheme.apply(
-            fontFamily: 'PuHui',
-          ),
-        ),
-        home: const Scaffold(
-          body: MainWindow()
-        ),
-      )
+    return MaterialApp(
+      title: 'DAV Server',
+      debugShowCheckedModeBanner: false,
+      theme: davTheme(Brightness.light),
+      darkTheme: davTheme(Brightness.dark),
+      locale: _language.locale,
+      supportedLocales: Language.values.map((lang) => lang.locale),
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Dashboard(
+          controller: widget.controller, onLanguageChanged: _changeLanguage),
     );
   }
 }
