@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,8 +17,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final controller = ServerController(prefs, NativeServer());
   await controller.refreshAddress();
-  const windowSize = Size(620, 540);
-  await windowManager.waitUntilReadyToShow(const WindowOptions(
+  Size windowSize = Platform.isMacOS ? Size(620, 550) : Size(620, 560);
+  await windowManager.waitUntilReadyToShow(WindowOptions(
     title: 'DAV Server',
     size: windowSize,
     minimumSize: windowSize,
