@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-latest
             platform: macos
             package: macOS_ARM64
-          - runner: windows-2022
+          - runner: windows-latest
             platform: windows
             package: Windows_x64
     runs-on: ${{ matrix.runner }}
