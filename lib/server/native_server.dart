@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
-import 'package:path/path.dart' as p;
 
 import 'access.dart';
 
@@ -18,26 +17,15 @@ typedef _Start = Pointer<Utf8> Function(
     Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int);
 
 class NativeServer implements DavServer {
-  NativeServer({String? libraryPath}) : _path = libraryPath ?? _bundledPath();
-
-  final String _path;
-
-  static String _bundledPath() {
-    final bin = p.dirname(Platform.resolvedExecutable);
-    if (Platform.isMacOS) {
-      return p.normalize(p.join(bin, '..', 'Frameworks', 'server.dylib'));
-    }
-    if (Platform.isWindows) return p.join(bin, 'server.dll');
-    return p.join(bin, 'lib', 'server.so');
-  }
+  static final _dynamicLib =
+      DynamicLibrary.open(Platform.isMacOS ? 'server.dylib' : 'server.dll');
 
   @override
   Future<void> start(String directory, int port, Access access) =>
       Isolate.run(() {
-        final lib = DynamicLibrary.open(_path);
-        final start =
-            lib.lookupFunction<_StartNative, _Start>('StartServerWithOptions');
-        final free = lib.lookupFunction<Void Function(Pointer<Utf8>),
+        final start = _dynamicLib
+            .lookupFunction<_StartNative, _Start>('StartServerWithOptions');
+        final free = _dynamicLib.lookupFunction<Void Function(Pointer<Utf8>),
             void Function(Pointer<Utf8>)>('FreeServerError');
         using((arena) {
           final error = start(
@@ -56,7 +44,7 @@ class NativeServer implements DavServer {
 
   @override
   Future<void> stop() => Isolate.run(() {
-        final lib = DynamicLibrary.open(_path);
-        lib.lookupFunction<Void Function(), void Function()>('StopServer')();
+        _dynamicLib
+            .lookupFunction<Void Function(), void Function()>('StopServer')();
       });
 }
