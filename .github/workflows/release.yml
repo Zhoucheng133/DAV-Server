@@ -48,9 +48,20 @@ jobs:
         run: |
           $app = 'build/windows/x64/runner/Release'
           foreach ($file in 'dav_server.exe', 'server.dll', 'data/flutter_assets') {
-            if (!(Test-Path "$app/$file")) { throw "Missing $app/$file" }
+            if (!(Test-Path "$app/$file")) {
+              throw "Missing $app/$file"
+            }
           }
-          tar.exe -a -cf Windows_x64.zip -C $app .
+
+          Rename-Item -Path $app -NewName 'DAV Server'
+
+          Compress-Archive `
+            -Path 'build/windows/x64/runner/DAV Server' `
+            -DestinationPath 'Windows_x64.zip' `
+            -CompressionLevel Optimal `
+            -Force
+
+          tar.exe -tf Windows_x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
