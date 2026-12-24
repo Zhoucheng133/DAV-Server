@@ -236,7 +236,7 @@ class _Header extends StatelessWidget {
       applicationName: 'DAV Server',
       applicationVersion: info.version,
       applicationIcon: Image.asset('assets/icon.png', width: 64, height: 64),
-      applicationLegalese: '© 2025 周诚 · MIT License',
+      applicationLegalese: '© ${DateTime.now().year} 周诚 · MIT License',
     );
   }
 
