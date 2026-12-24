@@ -61,7 +61,7 @@ class ServerCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(t.status(controller.phase),
+                  Text(t.status(running),
                       style: titleStyle.copyWith(color: Colors.white)),
                   const Spacer(),
                   Icon(Icons.podcasts_rounded,
@@ -127,9 +127,22 @@ class ServerCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       textStyle: titleStyle,
                     ),
-                    icon: Icon(
+                    icon: AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(scale: animation, child: child),
+                      ),
+                      child: Icon(
                         running ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                        size: 18),
+                        key: ValueKey(running),
+                        size: 18,
+                      ),
+                    ),
                     label: Text(running ? t.stop : t.start),
                   ),
                 ],

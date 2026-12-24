@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'server/controller.dart';
-
 // The order matches the language indices saved by earlier releases.
 enum Language {
   english('English', Locale('en', 'US')),
@@ -34,10 +32,9 @@ enum Language {
 
   String get about => _t('About', '关于', '關於');
   String get language => _t('Language', '语言', '語言');
-  String status(ServerPhase phase) => switch (phase) {
-        ServerPhase.stopped => _t('Server is offline', '服务尚未启动', '服務尚未啟動'),
-        ServerPhase.running => _t('Server is running', '服务运行中', '服務執行中'),
-      };
+  String status(bool running) => running
+      ? _t('Server is running', '服务运行中', '服務執行中')
+      : _t('Server is offline', '服务尚未启动', '服務尚未啟動');
   String get address => _t('Network address', '网络地址', '網路位址');
   String get copyAddress => _t('Copy address', '复制地址', '複製位址');
   String get copied =>

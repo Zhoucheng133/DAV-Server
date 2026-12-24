@@ -6,8 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'access.dart';
 import 'native_server.dart';
 
-enum ServerPhase { stopped, running }
-
 class ServerController extends ChangeNotifier {
   ServerController(this._prefs, this._server)
       : directory = _prefs.getString('path') ?? '',
@@ -17,14 +15,14 @@ class ServerController extends ChangeNotifier {
   final SharedPreferences _prefs;
   final DavServer _server;
 
-  ServerPhase phase = ServerPhase.stopped;
   String host = '127.0.0.1';
   String directory;
   String port;
   Access access;
+  bool _running = false;
   bool _busy = false;
-  bool get editable => phase == ServerPhase.stopped && !_busy;
-  bool get running => phase == ServerPhase.running;
+  bool get editable => !running && !busy;
+  bool get running => _running;
   bool get busy => _busy;
   int? get portNumber {
     final value = int.tryParse(port, radix: 10);
@@ -67,7 +65,7 @@ class ServerController extends ChangeNotifier {
     notifyListeners();
     try {
       await _server.start(directory, number, access);
-      phase = ServerPhase.running;
+      _running = true;
       _prefs.setString('port', port);
     } finally {
       _busy = false;
@@ -81,7 +79,7 @@ class ServerController extends ChangeNotifier {
     notifyListeners();
     try {
       await _server.stop();
-      phase = ServerPhase.stopped;
+      _running = false;
     } finally {
       _busy = false;
       notifyListeners();

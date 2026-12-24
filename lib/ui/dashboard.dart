@@ -54,7 +54,7 @@ class _DashboardState extends State<Dashboard> with WindowListener {
         final quit = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(t.status(server.phase)),
+            title: Text(t.status(server.running)),
             content: Text(t.quitHint),
             actions: [
               TextButton(
