@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dav-server-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.package }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macos
+            package: macOS_ARM64
+          - runner: windows-2022
+            platform: windows
+            package: Windows_x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.6'
+
+      - run: flutter build ${{ matrix.platform }}
+
+      - name: Package macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app="build/macos/Build/Products/Release/DAV Server.app"
+          test "$(lipo -archs "$app/Contents/MacOS/DAV Server")" = arm64
+          test -f "$app/Contents/Frameworks/server.dylib"
+          ditto -c -k --sequesterRsrc --keepParent "$app" macOS_ARM64.zip
+
+      - name: Package Windows app directory
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = 'build/windows/x64/runner/Release'
+          foreach ($file in 'dav_server.exe', 'server.dll', 'data/flutter_assets') {
+            if (!(Test-Path "$app/$file")) { throw "Missing $app/$file" }
+          }
+          tar.exe -a -cf Windows_x64.zip -C $app .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.package }}
+          path: ${{ matrix.package }}.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish version from pubspec.yaml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(ruby -ryaml -e 'puts YAML.load_file("pubspec.yaml").fetch("version").to_s.split("+").first')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $version"; exit 1; }
+          test -s documents/changelog.md
+          gh release create "v$version" \
+            --target "$GITHUB_SHA" \
+            --title "v$version" \
+            --notes-file documents/changelog.md \
+            dist/macOS_ARM64.zip dist/Windows_x64.zip
