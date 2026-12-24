@@ -60,13 +60,6 @@ go run . -p 8080 -d /path/to/share --readonly
 
 项目已包含 `macos/server.dylib`，使用 Flutter、Xcode 和 CocoaPods 即可构建。修改 Go 核心后，使用以下步骤重新生成动态库并打包应用。
 
-```sh
-git submodule update --init core
-./scripts/build_core.sh
-flutter pub get
-flutter build macos --release
-```
-
 动态库同时包含 arm64 和 x86_64，当前应用发布配置为 arm64。
 
 ### 在Windows上
