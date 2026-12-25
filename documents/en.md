@@ -47,26 +47,24 @@ You can use any file management software that supports WebDAV access. Recommende
 - Documents (iOS)
 - [Material Files](https://github.com/zhanghai/MaterialFiles) (Android)
 
-## Configure DAV Server on Your Device
+## Build on Your Device
 
-### On macOS
+### Dynamic Libraries
 
-The repository includes `macos/server.dylib`. Install Flutter, Xcode and CocoaPods to build the app. After changing the Go core, rebuild the library and app with these commands.
+If you need to build the DAV-Core dynamic library manually, please refer to the `core` sub-module within this project.  
+Pre-built dynamic libraries for Windows and macOS are already included in this project (located at `windows/server.dll` and `macos/server.dylib`); if you choose to build them yourself, you can simply replace these existing files.
 
-```sh
-git submodule update --init core
-./scripts/build_core.sh
-flutter pub get
-flutter build macos --release
+### App
+
+You must have Flutter installed on your device (this project uses Flutter version `3.41`).
+
+```bash
+# Build the macOS app
+flutter build macos
+
+# Build the Windows app
+flutter build windows
 ```
-
-The library includes arm64 and x86_64. The app release configuration targets arm64.
-
-### On Windows
-- Build `server.dll` from the current `core` source so it exports `StartServerWithOptions` and `FreeServerError`.
-- Install Flutter on your device
-- Open the project using Visual Studio Code
-- In Debug or Release mode, copy the DLL to the root directory of the **output location**
 
 ## Sponsor
 

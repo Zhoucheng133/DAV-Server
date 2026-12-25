@@ -39,34 +39,30 @@ Also available in English. Click [HERE](/documents/en.md) to view the English ve
 
 [查看多用户设置示例](demo/users.png)
 
-命令行同样支持匿名只读。在项目根目录执行以下命令，将路径替换为自己的分享目录。
-
-```sh
-cd core
-go run . -p 8080 -d /path/to/share --readonly
-```
-
-可用 `-r` 代替 `--readonly`。账号配置和动态库接口见 [Core 文档](core/README.md)。
-
 ### 客户端（访问文件的设备）
 
 你可以使用任何支持访问WebDAV的文件管理软件来访问，建议使用:
 - Documents (iOS)
 - [质感文件](https://github.com/zhanghai/MaterialFiles) (Android)
 
-## 在你的设备上配置DAV Server
+## 在你的设备上构建
 
-### 在macOS上
+### 动态库
 
-项目已包含 `macos/server.dylib`，使用 Flutter、Xcode 和 CocoaPods 即可构建。修改 Go 核心后，使用以下步骤重新生成动态库并打包应用。
+如果你需要手动构建DAV-Core的动态库，你可以查看本项目的core子模块查看  
+本项目中已经包含Windows和macOS的二进制动态库，位于windows/server.dll和macos/server.dylib中，如果你想要手动构建，替换它们即可
 
-动态库同时包含 arm64 和 x86_64，当前应用发布配置为 arm64。
+### App
 
-### 在Windows上
-- 使用当前 `core` 源码编译 `server.dll`，确保包含 `StartServerWithOptions` 和 `FreeServerError` 接口。
-- 安装Flutter到你的设备上
-- 使用Visual Studio Code打开项目
-- 在Debug或者Release中把dll复制到**输出位置**的根目录
+你需要在你的设备上安装Flutter (本项目使用的Flutter`3.41`)
+
+```bash
+# 构建macOS App
+flutter build macos
+
+# 构建Windows App
+flutter build windows
+```
 
 ## 赞助
 
