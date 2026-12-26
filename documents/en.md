@@ -12,6 +12,9 @@
 
 This is a piece of software that allows you to set up a WebDAV service locally. It enables you to quickly create a WebDAV server and supports user authentication.
 
+> [!NOTE]
+> This project has been merged into [Sharer](https://github.com/Zhoucheng133/Sharer-App)
+
 **★ DAV Server** | [DAV Docker](https://github.com/Zhoucheng133/DAV-with-Docker)
 
 If you need a service with Docker, visit [DAV Docker](https://github.com/Zhoucheng133/DAV-with-Docker) repo.
